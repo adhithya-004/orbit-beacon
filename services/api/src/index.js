@@ -11,24 +11,60 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-console.log('Starting Beacon API with config:', JSON.stringify(config));
-
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok' });
+console.log('Starting Beacon API on port ${config.port}');
+app.get('/version', (req, res) => {
+  res.json({
+    gitCommit: process.env.GIT_COMMIT,
+    buildTime: process.env.BUILD_TIME,
+    githubUsername: process.env.GITHUB_USERNAME
+  });
 });
+app.get('/health', async (req, res) => {
+  const checks = {
+    postgres: false,
+    redis: false
+  };
 
+  try {
+    await pool.query('SELECT 1');
+    checks.postgres = true;
+
+    const redisResponse = await redis.ping();
+    checks.redis = redisResponse === 'PONG';
+
+    const healthy = checks.postgres && checks.redis;
+
+    return res.status(healthy ? 200 : 503).json({
+      status: healthy ? 'ok' : 'unhealthy',
+      checks
+    });
+  } catch (error) {
+    console.error('Health check failed:', error.message);
+
+    return res.status(503).json({
+      status: 'unhealthy',
+      checks
+    });
+  }
+});
 app.get('/api/orders', async (req, res) => {
   try {
     let sql = 'SELECT * FROM orders';
-    if (req.query.status) {
-      sql += " WHERE status = '" + req.query.status + "'";
-    }
-    sql += ' ORDER BY id DESC LIMIT 100';
-    const result = await pool.query(sql);
+const params = [];
+
+if (req.query.status) {
+    sql += ' WHERE status = $1';
+    params.push(req.query.status);
+}
+
+sql += ' ORDER BY id DESC LIMIT 100';
+
+const result = await pool.query(sql, params);
     res.json(result.rows.map(formatOrder));
   } catch (e) {
-    res.status(500).json({ error: e.message, stack: e.stack });
-  }
+    console.error('API request failed:', e);
+    res.status(500).json({ error: 'Internal server error' });
+}
 });
 
 app.get('/api/orders/:id', async (req, res) => {
@@ -39,8 +75,9 @@ app.get('/api/orders/:id', async (req, res) => {
     }
     res.json(formatOrder(result.rows[0]));
   } catch (e) {
-    res.status(500).json({ error: e.message, stack: e.stack });
-  }
+    console.error('API request failed:', e);
+    res.status(500).json({ error: 'Internal server error' });
+}
 });
 
 app.post('/api/orders', async (req, res) => {
@@ -58,8 +95,9 @@ app.post('/api/orders', async (req, res) => {
     await redis.lPush('order_events', JSON.stringify({ id: order.id, item: order.item, distanceKm: 2 }));
     res.status(201).json(formatOrder(order));
   } catch (e) {
-    res.status(500).json({ error: e.message, stack: e.stack });
-  }
+    console.error('API request failed:', e);
+    res.status(500).json({ error: 'Internal server error' });
+}
 });
 
 async function main() {
