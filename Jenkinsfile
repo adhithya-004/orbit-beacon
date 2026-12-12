@@ -31,11 +31,12 @@ pipeline {
             }
         }
 
-        stage('Frontend Build') {
+        stage('Frontend Build and Tests') {
             steps {
                 dir('services/frontend') {
                     sh 'npm ci'
-                    sh 'npm run build'
+		    sh 'npm test'
+                    sh 'npm run build'		    
                 }
             }
         }
