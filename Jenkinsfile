@@ -12,6 +12,23 @@ pipeline {
                 checkout scm
             }
         }
+	
+	stage('Lint') {
+             steps {
+                dir('services/api') {
+                    sh 'npm ci'
+                    sh 'npm run lint'
+                }
+                dir('services/worker') {
+                    sh 'npm ci'
+                    sh 'npm run lint'
+                }
+                dir('services/frontend') {
+                    sh 'npm ci'
+                    sh 'npm run lint'
+                }
+             }
+         }
 
         stage('API Tests') {
             steps {

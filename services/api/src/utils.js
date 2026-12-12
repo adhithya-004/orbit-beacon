@@ -16,7 +16,7 @@ function validateOrder(body) {
 function formatOrder(row) {
   return {
     ...row,
-    eta_text: row.eta_minutes == null ? 'calculating...' : row.eta_minutes + ' min',
+    eta_text: row.eta_minutes === null ? 'calculating...' : row.eta_minutes + ' min',
   };
 }
 
