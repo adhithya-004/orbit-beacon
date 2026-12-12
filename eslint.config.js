@@ -1,12 +1,24 @@
-const globals = require("globals");
-
 module.exports = [
   {
     files: ["**/*.js"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "commonjs",
-      globals: globals.node
+      globals: {
+        require: "readonly",
+        module: "readonly",
+        exports: "readonly",
+        __dirname: "readonly",
+        __filename: "readonly",
+        process: "readonly",
+        Buffer: "readonly",
+        global: "readonly",
+        console: "readonly",
+        setTimeout: "readonly",
+        clearTimeout: "readonly",
+        setInterval: "readonly",
+        clearInterval: "readonly"
+      }
     },
     rules: {
       "no-undef": "error",
@@ -19,7 +31,19 @@ module.exports = [
   {
     files: ["services/frontend/**/*.js"],
     languageOptions: {
-      globals: globals.browser
+      globals: {
+        document: "readonly",
+        window: "readonly",
+        navigator: "readonly",
+        localStorage: "readonly",
+        sessionStorage: "readonly",
+        alert: "readonly",
+        confirm: "readonly",
+        fetch: "readonly",
+        HTMLElement: "readonly",
+        Event: "readonly",
+        FormData: "readonly"
+      }
     }
   }
 ];
