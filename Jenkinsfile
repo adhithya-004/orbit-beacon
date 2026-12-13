@@ -72,5 +72,25 @@ pipeline {
                     }
          }
 
+         
+        stage('Build Docker Images') {
+              steps {
+                  script {
+                      env.SHORT_SHA = env.GIT_COMMIT.take(7)
+                  }
+
+                  sh '''
+                      docker build -t orbit-beacon-api:${SHORT_SHA} \
+                      -f services/api/Dockerfile services/api
+
+                      docker build -t orbit-beacon-worker:${SHORT_SHA} \
+                      -f services/worker/Dockerfile services/worker
+
+                      docker build -t orbit-beacon-frontend:${SHORT_SHA} \
+                      -f services/frontend/Dockerfile services/frontend
+                   '''
+               }
+         }
+
     }
 }
