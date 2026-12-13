@@ -92,5 +92,35 @@ pipeline {
                }
          }
 
+	stage('Image Vulnerability Scan') {
+	    steps {
+	        sh '''
+	            docker run --rm \
+	                -v /var/run/docker.sock:/var/run/docker.sock \
+	                -v trivy-cache:/root/.cache/ \
+	                aquasec/trivy:0.77.0 image \
+	                --exit-code 1 \
+	                --severity HIGH,CRITICAL \
+	                orbit-beacon-api:${SHORT_SHA}
+
+	            docker run --rm \
+	                -v /var/run/docker.sock:/var/run/docker.sock \
+	                -v trivy-cache:/root/.cache/ \
+	                aquasec/trivy:0.77.0 image \
+	                --exit-code 1 \
+	                --severity HIGH,CRITICAL \
+	                orbit-beacon-worker:${SHORT_SHA}
+
+	            docker run --rm \
+	                -v /var/run/docker.sock:/var/run/docker.sock \
+	                -v trivy-cache:/root/.cache/ \
+	                aquasec/trivy:0.77.0 image \
+	                --exit-code 1 \
+	                --severity HIGH,CRITICAL \
+	                orbit-beacon-frontend:${SHORT_SHA}
+	        '''
+	    }
+	}
+
     }
 }
