@@ -57,5 +57,20 @@ pipeline {
                 }
             }
         }
+        
+	stage('Secret Scan') {
+             steps {
+                  sh '''
+                     curl -sSfL \
+                      https://github.com/gitleaks/gitleaks/releases/download/v8.24.2/gitleaks_8.24.2_linux_x64.tar.gz \
+                      -o /tmp/gitleaks.tar.gz
+
+                     tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+
+                     /tmp/gitleaks git . --redact --no-banner
+                 '''
+                    }
+         }
+
     }
 }
