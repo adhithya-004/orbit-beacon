@@ -67,7 +67,7 @@ pipeline {
 
                      tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
 
-                     /tmp/gitleaks git . --redact --no-banner
+                     /tmp/gitleaks git . --redact --verbose --no-banner
                  '''
                     }
          }
