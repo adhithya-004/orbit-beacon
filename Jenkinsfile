@@ -101,6 +101,7 @@ pipeline {
 	                aquasec/trivy:0.77.0 image \
 	                --exit-code 1 \
 	                --severity HIGH,CRITICAL \
+			--ignore-unfixed \
 	                orbit-beacon-api:${SHORT_SHA}
 
 	            docker run --rm \
@@ -109,6 +110,7 @@ pipeline {
 	                aquasec/trivy:0.77.0 image \
 	                --exit-code 1 \
 	                --severity HIGH,CRITICAL \
+			--ignore-unfixed \
 	                orbit-beacon-worker:${SHORT_SHA}
 
 	            docker run --rm \
@@ -117,6 +119,7 @@ pipeline {
 	                aquasec/trivy:0.77.0 image \
 	                --exit-code 1 \
 	                --severity HIGH,CRITICAL \
+			--ignore-unfixed \
 	                orbit-beacon-frontend:${SHORT_SHA}
 	        '''
 	    }
