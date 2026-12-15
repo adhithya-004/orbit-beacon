@@ -125,5 +125,38 @@ pipeline {
 	    }
 	}
 
+		stage('Push Images to GHCR') {
+		    steps {
+		        script {
+		            withCredentials([usernamePassword(
+		                credentialsId: 'ghcr-credentials',
+		                usernameVariable: 'GHCR_USER',
+		                passwordVariable: 'GHCR_TOKEN'
+		            )]) {
+		                sh '''
+		                    echo "$GHCR_TOKEN" | docker login ghcr.io \
+		                        -u "$GHCR_USER" --password-stdin
+
+		                    docker tag orbit-beacon-api:${SHORT_SHA} \
+		                        ghcr.io/adhithya-004/orbit-beacon-api:${SHORT_SHA}
+
+		                    docker tag orbit-beacon-worker:${SHORT_SHA} \
+		                        ghcr.io/adhithya-004/orbit-beacon-worker:${SHORT_SHA}
+
+		                    docker tag orbit-beacon-frontend:${SHORT_SHA} \
+		                        ghcr.io/adhithya-004/orbit-beacon-frontend:${SHORT_SHA}
+
+		                    docker push ghcr.io/adhithya-004/orbit-beacon-api:${SHORT_SHA}
+		                    docker push ghcr.io/adhithya-004/orbit-beacon-worker:${SHORT_SHA}
+		                    docker push ghcr.io/adhithya-004/orbit-beacon-frontend:${SHORT_SHA}
+
+		                    docker logout ghcr.io
+		                '''
+		            }
+		        }
+		    }
+		}
+
+
     }
 }
