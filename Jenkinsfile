@@ -158,11 +158,12 @@ pipeline {
 		}
 		stage('Test EC2 SSH Connection') {
 		    steps {
-		        withCredentials([sshUserPrivateKey(
-		            credentialsId: 'ec2-ssh-key',
-		            keyFileVariable: 'SSH_KEY'
+		        withCredentials([file(
+		            credentialsId: 'ec2-ssh-key-file',
+		            variable: 'SSH_KEY'
 		        )]) {
 		            sh '''
+		                chmod 600 "$SSH_KEY"
 		                ssh -i "$SSH_KEY" \
 		                    -o StrictHostKeyChecking=no \
 		                    -o ConnectTimeout=10 \
