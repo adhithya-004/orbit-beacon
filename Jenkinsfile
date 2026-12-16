@@ -167,25 +167,23 @@ pipeline {
 		            )
 		        ]) {
 		            sh '''
+		                set -e
+
 		                chmod 600 "$SSH_KEY"
 
-		                ssh -i "$SSH_KEY" -o StrictHostKeyChecking=no ubuntu@3.25.154.201 \
-		                    "echo '$GHCR_TOKEN' | docker login ghcr.io -u '$GHCR_USER' --password-stdin"
-
-		                ssh -i "$SSH_KEY" -o StrictHostKeyChecking=no ubuntu@3.25.154.201 "bash -s" <<EOF
-		                set -e
-		                cd ~/orbit-beacon
-
-		                docker pull ghcr.io/adhithya-004/orbit-beacon-api:${SHORT_SHA}
-		                docker pull ghcr.io/adhithya-004/orbit-beacon-worker:${SHORT_SHA}
-		                docker pull ghcr.io/adhithya-004/orbit-beacon-frontend:${SHORT_SHA}
-
-		                docker tag ghcr.io/adhithya-004/orbit-beacon-api:${SHORT_SHA} beacon-api:compose
-		                docker tag ghcr.io/adhithya-004/orbit-beacon-worker:${SHORT_SHA} beacon-worker:compose
-		                docker tag ghcr.io/adhithya-004/orbit-beacon-frontend:${SHORT_SHA} beacon-frontend:compose
-
-		                docker compose --env-file services/api/.env.production up -d --no-build api worker frontend
-		                EOF
+		                printf '%s' "$GHCR_TOKEN" | ssh -i "$SSH_KEY" \
+		                    -o StrictHostKeyChecking=no \
+		                    ubuntu@3.25.154.201 \
+		                    "docker login ghcr.io -u '$GHCR_USER' --password-stdin &&
+		                    cd ~/orbit-beacon &&
+		                    docker volume create beacon-postgres-data >/dev/null &&
+		                    docker pull ghcr.io/adhithya-004/orbit-beacon-api:${SHORT_SHA} &&
+		                    docker pull ghcr.io/adhithya-004/orbit-beacon-worker:${SHORT_SHA} &&
+		                    docker pull ghcr.io/adhithya-004/orbit-beacon-frontend:${SHORT_SHA} &&
+		                    docker tag ghcr.io/adhithya-004/orbit-beacon-api:${SHORT_SHA} beacon-api:compose &&
+		                    docker tag ghcr.io/adhithya-004/orbit-beacon-worker:${SHORT_SHA} beacon-worker:compose &&
+		                    docker tag ghcr.io/adhithya-004/orbit-beacon-frontend:${SHORT_SHA} beacon-frontend:compose &&
+		                    docker compose --env-file services/api/.env.production up -d --no-build api worker frontend"
 		            '''
 		        }
 		    }
