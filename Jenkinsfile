@@ -156,7 +156,21 @@ pipeline {
 		        }
 		    }
 		}
-
-
+		stage('Test EC2 SSH Connection') {
+		    steps {
+		        withCredentials([sshUserPrivateKey(
+		            credentialsId: 'ec2-ssh-key',
+		            keyFileVariable: 'SSH_KEY'
+		        )]) {
+		            sh '''
+		                ssh -i "$SSH_KEY" \
+		                    -o StrictHostKeyChecking=no \
+		                    -o ConnectTimeout=10 \
+		                    ubuntu@3.25.154.201 \
+		                    'hostname && docker --version'
+		            '''
+		        }
+		    }
+		}
     }
 }
