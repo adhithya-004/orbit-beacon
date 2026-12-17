@@ -156,6 +156,7 @@ pipeline {
 		        }
 		    }
 		}
+
 		stage('Deploy to EC2') {
 		    steps {
 		        withCredentials([
@@ -168,7 +169,6 @@ pipeline {
 		        ]) {
 		            sh '''
 		                set -e
-
 		                chmod 600 "$SSH_KEY"
 
 		                printf '%s' "$GHCR_TOKEN" | ssh -i "$SSH_KEY" \
@@ -176,17 +176,34 @@ pipeline {
 		                    ubuntu@3.25.154.201 \
 		                    "docker login ghcr.io -u '$GHCR_USER' --password-stdin &&
 		                    cd ~/orbit-beacon &&
-		                    docker volume create beacon-postgres-data >/dev/null &&
 		                    docker pull ghcr.io/adhithya-004/orbit-beacon-api:${SHORT_SHA} &&
 		                    docker pull ghcr.io/adhithya-004/orbit-beacon-worker:${SHORT_SHA} &&
 		                    docker pull ghcr.io/adhithya-004/orbit-beacon-frontend:${SHORT_SHA} &&
+		                    docker tag beacon-api:compose beacon-api:rollback &&
+		                    docker tag beacon-worker:compose beacon-worker:rollback &&
+		                    docker tag beacon-frontend:compose beacon-frontend:rollback &&
 		                    docker tag ghcr.io/adhithya-004/orbit-beacon-api:${SHORT_SHA} beacon-api:compose &&
 		                    docker tag ghcr.io/adhithya-004/orbit-beacon-worker:${SHORT_SHA} beacon-worker:compose &&
 		                    docker tag ghcr.io/adhithya-004/orbit-beacon-frontend:${SHORT_SHA} beacon-frontend:compose &&
-		                    docker compose --env-file services/api/.env.production up -d --no-build api worker frontend"
+		                    if docker compose --env-file services/api/.env.production up -d --no-build api worker frontend &&
+		                       curl -fsS --retry 10 --retry-delay 3 http://localhost:8080/api/health &&
+		                       curl -fsS http://localhost:8080/api/version | grep -q '${SHORT_SHA}';
+		                    then
+		                        echo 'Deployment and smoke tests successful.'
+		                    else
+		                        echo 'Smoke test or deployment failed. Rolling back...'
+		                        docker tag beacon-api:rollback beacon-api:compose &&
+		                        docker tag beacon-worker:rollback beacon-worker:compose &&
+		                        docker tag beacon-frontend:rollback beacon-frontend:compose &&
+		                        docker compose --env-file services/api/.env.production up -d --no-build api worker frontend &&
+		                        echo 'Rollback completed.'
+		                        exit 1
+		                    fi &&
+		                    docker logout ghcr.io"
 		            '''
 		        }
 		    }
 		}
+
     }
 }
