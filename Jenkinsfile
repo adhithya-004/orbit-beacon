@@ -185,7 +185,7 @@ pipeline {
 		                    docker tag ghcr.io/adhithya-004/orbit-beacon-api:${SHORT_SHA} beacon-api:compose &&
 		                    docker tag ghcr.io/adhithya-004/orbit-beacon-worker:${SHORT_SHA} beacon-worker:compose &&
 		                    docker tag ghcr.io/adhithya-004/orbit-beacon-frontend:${SHORT_SHA} beacon-frontend:compose &&
-		                    if docker compose --env-file services/api/.env.production up -d --no-build api worker frontend nginx &&
+		                    if docker compose --env-file services/api/.env.production up -d --no-build --no-deps api worker frontend nginx &&
 		                       curl -fsS --retry 10 --retry-delay 3 http://localhost:8080/api/health &&
 		                       curl -fsS http://localhost:8080/api/version | grep -q '${SHORT_SHA}';
 		                    then
@@ -195,7 +195,7 @@ pipeline {
 		                        docker tag beacon-api:rollback beacon-api:compose &&
 		                        docker tag beacon-worker:rollback beacon-worker:compose &&
 		                        docker tag beacon-frontend:rollback beacon-frontend:compose &&
-		                        docker compose --env-file services/api/.env.production up -d --no-build api worker frontend nginx &&
+		                        docker compose --env-file services/api/.env.production up -d --no-build --no-deps api worker frontend nginx &&
 		                        echo 'Rollback completed.'
 		                        exit 1
 		                    fi &&
