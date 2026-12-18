@@ -80,8 +80,14 @@ pipeline {
                   }
 
                   sh '''
-                      docker build --pull --no-cache -t orbit-beacon-api:${SHORT_SHA} \
-                      -f services/api/Dockerfile services/api
+                      BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+		      docker build \
+		            --build-arg GIT_COMMIT="${GIT_COMMIT}" \
+			    --build-arg BUILD_TIME="${BUILD_TIME}" \
+			    --build-arg GITHUB_USERNAME="adhithya-004" \
+			    -t orbit-beacon-api:${SHORT_SHA} \
+			    -f services/api/Dockerfile services/api
 
                       docker build --pull --no-cache -t orbit-beacon-worker:${SHORT_SHA} \
                       -f services/worker/Dockerfile services/worker
