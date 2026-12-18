@@ -187,8 +187,9 @@ pipeline {
 		                    docker tag ghcr.io/adhithya-004/orbit-beacon-frontend:${SHORT_SHA} beacon-frontend:compose &&
 		                    if docker compose --env-file services/api/.env.production up -d --no-build --no-deps api worker frontend nginx &&
 				       docker compose --env-file services/api/.env.production up -d --no-build --no-deps --force-recreate nginx &&
-		                       curl -fsS --retry 10 --retry-delay 3 http://localhost:8080/api/health &&
-		                       curl -fsS http://localhost:8080/api/version | grep -q '${SHORT_SHA}';
+			                sleep 5 &&
+					curl -fSs --retry 10 --retry-all-errors --retry-delay 3 --retry-max-time 60 http://localhost:8080/api/health &&
+					curl -fSs --retry 10 --retry-all-errors --retry-delay 3 --retry-max-time 60 http://localhost:8080/api/version | grep -q '${SHORT_SHA}';
 		                    then
 		                        echo 'Deployment and smoke tests successful.'
 		                    else
