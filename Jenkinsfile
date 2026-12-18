@@ -185,22 +185,28 @@ pipeline {
 		                    docker tag ghcr.io/adhithya-004/orbit-beacon-api:${SHORT_SHA} beacon-api:compose &&
 		                    docker tag ghcr.io/adhithya-004/orbit-beacon-worker:${SHORT_SHA} beacon-worker:compose &&
 		                    docker tag ghcr.io/adhithya-004/orbit-beacon-frontend:${SHORT_SHA} beacon-frontend:compose &&
-		                    if GIT_COMMIT=${SHORT_SHA} BUILD_TIME=deployment GITHUB_USERNAME=adhithya-004 docker compose --env-file services/api/.env.production up -d --no-build --no-deps api worker frontend nginx &&
+		                    
+				    
+				    export GIT_COMMIT="${SHORT_SHA}"
+				    export BUILD_TIME=deployment
+				    export GITHUB_USERNAME=adhithya-004
+
+				    if docker compose --env-file services/api/.env.production up -d --no-build --no-deps api worker frontend nginx &&
 				       docker compose --env-file services/api/.env.production up -d --no-build --no-deps --force-recreate nginx &&
-			                sleep 5 &&
-					curl -fSs --retry 10 --retry-all-errors --retry-delay 3 --retry-max-time 60 http://localhost:8080/api/health &&
-					curl -fSs --retry 10 --retry-all-errors --retry-delay 3 --retry-max-time 60 http://localhost:8080/api/version | grep -q '${SHORT_SHA}';
-		                    then
-		                        echo 'Deployment and smoke tests successful.'
-		                    else
-		                        echo 'Smoke test or deployment failed. Rolling back...'
-		                        docker tag beacon-api:rollback beacon-api:compose &&
-		                        docker tag beacon-worker:rollback beacon-worker:compose &&
-		                        docker tag beacon-frontend:rollback beacon-frontend:compose &&
-		                        docker compose --env-file services/api/.env.production up -d --no-build --no-deps api worker frontend nginx &&
-					docker compose --env-file services/api/.env.production up -d --no-build --no-deps --force-recreate nginx &&
-		                        echo 'Rollback completed.'
-		                        exit 1
+				       sleep 8 &&
+				       curl -fsS --retry 10 --retry-all-errors --retry-delay 3 --retry-max-time 60 http://localhost:8080/health &&
+				       curl -fsS --retry 10 --retry-all-errors --retry-delay 3 --retry-max-time 60 http://localhost:8080/api/version | grep -Fq "${SHORT_SHA}"
+				    then
+				        echo "Deployment and smoke tests successful."
+				    else
+				        echo "Smoke test or deployment failed. Rolling back..."
+				        docker tag beacon-api:rollback beacon-api:compose &&
+				        docker tag beacon-worker:rollback beacon-worker:compose &&
+				        docker tag beacon-frontend:rollback beacon-frontend:compose &&
+				        docker compose --env-file services/api/.env.production up -d --no-build --no-deps api worker frontend nginx &&
+				        docker compose --env-file services/api/.env.production up -d --no-build --no-deps --force-recreate nginx &&
+				        echo "Rollback completed."
+				        exit 1 
 		                    fi &&
 		                    docker logout ghcr.io"
 		            '''
