@@ -194,7 +194,7 @@ pipeline {
 				    if docker compose --env-file services/api/.env.production up -d --no-build --no-deps api worker frontend nginx &&
 				       docker compose --env-file services/api/.env.production up -d --no-build --no-deps --force-recreate nginx &&
 				       sleep 8 &&
-				       curl -fsS --retry 10 --retry-all-errors --retry-delay 3 --retry-max-time 60 http://localhost:8080/health &&
+				       curl -fsS --retry 10 --retry-all-errors --retry-delay 3 --retry-max-time 60 http://localhost:8080/api/health &&
 				       curl -fsS --retry 10 --retry-all-errors --retry-delay 3 --retry-max-time 60 http://localhost:8080/api/version | grep -Fq "${SHORT_SHA}"
 				    then
 				        echo "Deployment and smoke tests successful."
