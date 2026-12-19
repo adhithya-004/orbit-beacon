@@ -1,10 +1,15 @@
 pipeline {
     agent any
+ 
+   options {
+        timeout(time: 30, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+        disableConcurrentBuilds()
+    }
 
     tools {
         nodejs 'NodeJS 22'
     }
-
     
     stages {
         stage('Checkout') {
@@ -220,5 +225,11 @@ pipeline {
 		    }
 		}
 
-    }
+             }
+		    post {
+		        always {
+		            deleteDir()
+		        }
+		    }
+
 }
