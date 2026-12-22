@@ -180,7 +180,7 @@ The screenshots below provide evidence of the CI/CD pipeline, image publishing a
 
 **1. Jenkins pipeline**
 
-![Jenkins pipeline](docs/evidence/Jenkins-pipeline.png)
+![Jenkins pipeline](docs/evidence/Jenkins-Pipeline.png)
 
 **2. Secret scan**
 
@@ -196,7 +196,7 @@ The screenshots below provide evidence of the CI/CD pipeline, image publishing a
 
 **5. Deployment to EC2**
 
-![EC2 deployment](docs/evidence/deploying-to-ec2.png)
+![EC2 deployment](docs/evidence/deploying-to-EC2.png)
 
 **6. Version endpoint**
 
