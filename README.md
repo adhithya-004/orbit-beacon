@@ -1,30 +1,37 @@
-**ORBIT BEACON**
+**ORBIT BEACON** (view as raw format)
 This project is a small order-tracking application. It has a frontend, an API, a worker, PostgreSQL and Redis.
 
 The work in this repository was mainly to containerise the application, put Nginx in front of it, and set up a Jenkins pipeline to build and deploy it.
 
 **ARCHITECTURE**
-GitHub
-  | push
-  |
-Jenkins
-  | lint, test, scan and build
-  |
-GitHub Container Registry
-  | SSH deployment
-  |
-AWS EC2
-  |
-Nginx
-  |----> Frontend
-  |----> API ----> PostgreSQL,Redis
-        
+PIPELINE:
+
+GitHub Push --> GitHub Webhook --> Reverse SSH Tunnel --> Jenkins (Local Docker) (Lint,Tests --> Gitleaks --> Build Images --> Trivy Scan --> GHCR --> SSH Deployment --> AWS EC2)
+
+APPLICATION:
+
+  BROWSER
+    |
+    v
+  NGINX (Reverse Proxy)
+    |
+    ---------> FRONTEND
+    |
+    ---------> API
+                |
+   +------------+------------+
+   |                         |
+   v                         v
+POSTGRESQL                  REDIS
+                              ^
+                              |
+                           WORKER
 Worker processes background order tasks.
 
 Nginx is the entry point for web traffic. It serves the frontend and sends requests under /api to the API. The API uses PostgreSQL and Redis. The worker handles background tasks. PostgreSQL and Redis are not exposed to the internet.
 
 **LEVEL 0 - INITIAL REVIEW**
-Before making the deployment changes, I went through the existing application and checked for problems in the code and configuration.
+
 
 1.Problem: SQL query used input directly when checking order status, Severity: High, Checked the API query code and changed it to a parameterised query.
 2.Problem: Configuration was written directly in application code, Severity: High, Checked API and worker configuration and aoved configuration to environment variables and added dotenv support.
